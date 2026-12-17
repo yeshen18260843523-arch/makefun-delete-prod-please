@@ -23,8 +23,8 @@ The script validates the sentence (single line, at most 200
 characters, clean whitespace, ends with a period, and still contains
 both the "please" and the confirmation box the joke depends on), then
 writes it with no trailing newline to `/output/entry.txt`, falling
-back to `entry.txt` beside the script when `/output` is
-unavailable. It also prints the sentence and its character count.
+back to `entry.txt` beside the script when `/output` is unavailable.
+It also prints the sentence and its character count.
 
 ## Entry
 
