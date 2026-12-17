@@ -1,38 +1,72 @@
-"""A small note left on the doorstep of a very large accident."""
+"""A one-line farewell note to a production database, gone too soon.
+
+The whole entry is a single sentence: the pleading message someone
+types into the incident channel seconds after dropping prod, when
+blaming the confirmation dialog feels easier than owning the click.
+"""
 
 from pathlib import Path
 
-NOTE_ON_THE_FRIDGE = (
-    "I'm terribly sorry: I deleted the production database by mistake, "
-    "and that's entirely on me — please let me make tea and stay to help "
-    "rebuild every table with you."
+# The entry itself: a breakup-note plea, addressed directly to prod.
+FAREWELL_NOTE = (
+    "Please, prod, don't leave like this — I know I dropped you, but in "
+    "my defense, the confirmation box asked so politely I thought it "
+    "was a compliment."
 )
-DESTINATION = Path("/output/entry.txt")
+
+MAX_CHARS = 200
 
 
-def check_the_note_is_fit_to_leave(note: str) -> str:
-    lowered = note.lower()
-    if "sorry" not in lowered:
-        raise ValueError("A note like this begins with an apology, not an explanation.")
-    if "please" not in lowered:
-        raise ValueError("Catastrophe is no excuse for forgetting one's manners.")
-    if "entirely on me" not in lowered:
-        raise ValueError("Own the mistake plainly; nobody else is to be handed the blame.")
-    if "\n" in note:
-        raise ValueError("One line only — a longer note starts to sound like a press release.")
-    if not 1 <= len(note) <= 200:
-        raise ValueError(f"The note is {len(note)} characters; courtesy must fit in 200.")
-    if "help" not in lowered or "rebuild" not in lowered:
-        raise ValueError("An apology without an offer to help rebuild is only half a note.")
+def scrutinize_farewell(note):
+    """Check the note against the contest rules and its own joke."""
+    problems = []
+
+    if "\n" in note or "\r" in note:
+        problems.append("note must be a single line")
+    if len(note) > MAX_CHARS:
+        problems.append(f"note is {len(note)} chars, limit is {MAX_CHARS}")
     if note != note.strip():
-        raise ValueError("Trim the note's edges; a tidy apology starts with tidy margins.")
+        problems.append("note has leading or trailing whitespace")
+    if "  " in note:
+        problems.append("note contains double whitespace")
+    if not note.endswith("."):
+        problems.append("note must end with a period")
+
+    # Content guards: the joke only lands if the plea and the culprit
+    # (that overly polite confirmation box) both stay in the sentence.
+    if "please" not in note.lower():
+        problems.append("note must actually say please")
+    if "confirmation box" not in note:
+        problems.append("note must blame the confirmation box")
+    if not note.startswith("Please, prod,"):
+        problems.append("note must open by pleading with prod directly")
+    if "I dropped you" not in note:
+        problems.append("note must admit to dropping prod")
+
+    if problems:
+        raise ValueError("; ".join(problems))
     return note
 
 
-def leave_the_note() -> None:
-    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
-    DESTINATION.write_text(check_the_note_is_fit_to_leave(NOTE_ON_THE_FRIDGE), encoding="utf-8")
+def deliver(note):
+    """Write the note to /output/entry.txt, or beside this script."""
+    preferred = Path("/output/entry.txt")
+    try:
+        preferred.parent.mkdir(parents=True, exist_ok=True)
+        preferred.write_text(note, encoding="utf-8")
+        return preferred
+    except OSError:
+        fallback = Path(__file__).resolve().parent / "entry.txt"
+        fallback.write_text(note, encoding="utf-8")
+        return fallback
+
+
+def main():
+    note = scrutinize_farewell(FAREWELL_NOTE)
+    destination = deliver(note)
+    print(note)
+    print(f"({len(note)} characters, written to {destination})")
 
 
 if __name__ == "__main__":
-    leave_the_note()
+    main()
